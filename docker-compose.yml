@@ -1,0 +1,30 @@
+# docker-compose.yml
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: rap-db
+    restart: no
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rap}
+      POSTGRES_USER: ${POSTGRES_USER:-rap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rap}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rap} -d ${POSTGRES_DB:-rap}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rap-network
+
+volumes:
+  postgres_data:
+
+networks:
+  rap-network:
+    name: rap-network
+    driver: bridge
